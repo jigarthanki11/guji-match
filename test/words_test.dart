@@ -6,9 +6,13 @@ import 'package:gujarati_match/data/words.dart';
 void main() {
   final all = [for (final c in categories) ...c.words];
 
-  test('has 12 words across two categories with unique ids', () {
-    expect(categories, hasLength(2));
-    expect(all, hasLength(12));
+  test('has 2 free and 3 paid categories with unique ids', () {
+    expect(categories.where((c) => !c.premium), [animals, fruits]);
+    expect(categories.where((c) => c.premium), [verbs, buildings, body]);
+    for (final c in categories.where((c) => c.premium)) {
+      expect(c.words.length, greaterThanOrEqualTo(15), reason: c.id);
+    }
+    expect(all, hasLength(57));
     expect(all.map((w) => w.id).toSet(), hasLength(all.length));
   });
 

@@ -219,24 +219,28 @@ class _TopBar extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
           ),
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < category.words.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: i == index ? 22 : 14,
-                    height: i == index ? 22 : 14,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: progress.isCompleted(category.words[i])
-                          ? category.color
-                          : Colors.white,
-                      border: Border.all(color: category.color, width: 3),
+            // Long categories get smaller dots rather than overflowing.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < category.words.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: i == index ? 22 : 14,
+                      height: i == index ? 22 : 14,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: progress.isCompleted(category.words[i])
+                            ? category.color
+                            : Colors.white,
+                        border: Border.all(color: category.color, width: 3),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           RoundIconButton(

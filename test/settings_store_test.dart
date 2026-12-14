@@ -18,7 +18,9 @@ void main() {
     s
       ..sfxOn = false
       ..difficulty = Difficulty.three;
-    expect(s.setShown(animals, false), isTrue);
+    for (final c in categories.where((c) => c != fruits)) {
+      expect(s.setShown(c, false), isTrue);
+    }
     expect(s.setShown(fruits, false), isFalse, reason: 'last one stays on');
 
     final r = SettingsStore(prefs);

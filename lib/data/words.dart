@@ -29,6 +29,7 @@ class WordCategory {
     required this.color,
     required this.coverWordId,
     required this.words,
+    this.premium = false,
   });
 
   final String id;
@@ -37,6 +38,9 @@ class WordCategory {
   final Color color;
   final String coverWordId;
   final List<Word> words;
+
+  /// Paid categories are locked until the one-time unlock is bought.
+  final bool premium;
 
   Word get cover => words.firstWhere((w) => w.id == coverWordId);
 }
@@ -111,4 +115,230 @@ const fruits = WordCategory(
   ],
 );
 
-const categories = [animals, fruits];
+const verbs = WordCategory(
+  id: 'verbs',
+  gujarati: 'ક્રિયાઓ',
+  english: 'Actions',
+  color: Color(0xFF9575CD),
+  coverWordId: 'jump',
+  premium: true,
+  words: [
+    Word(
+        id: 'run',
+        gujarati: 'દોડવું',
+        transliteration: 'dodvu',
+        english: 'Run'),
+    Word(
+        id: 'walk',
+        gujarati: 'ચાલવું',
+        transliteration: 'chaalvu',
+        english: 'Walk'),
+    Word(
+        id: 'eat',
+        gujarati: 'ખાવું',
+        transliteration: 'khaavu',
+        english: 'Eat'),
+    Word(
+        id: 'drink',
+        gujarati: 'પીવું',
+        transliteration: 'peevu',
+        english: 'Drink'),
+    Word(
+        id: 'sleep',
+        gujarati: 'સૂવું',
+        transliteration: 'suvu',
+        english: 'Sleep'),
+    Word(
+        id: 'play',
+        gujarati: 'રમવું',
+        transliteration: 'ramvu',
+        english: 'Play'),
+    Word(
+        id: 'dance',
+        gujarati: 'નાચવું',
+        transliteration: 'naachvu',
+        english: 'Dance'),
+    Word(
+        id: 'sing',
+        gujarati: 'ગાવું',
+        transliteration: 'gaavu',
+        english: 'Sing'),
+    Word(
+        id: 'read',
+        gujarati: 'વાંચવું',
+        transliteration: 'vaanchvu',
+        english: 'Read'),
+    Word(
+        id: 'write',
+        gujarati: 'લખવું',
+        transliteration: 'lakhvu',
+        english: 'Write'),
+    Word(
+        id: 'jump',
+        gujarati: 'કૂદવું',
+        transliteration: 'kudvu',
+        english: 'Jump'),
+    Word(
+        id: 'swim',
+        gujarati: 'તરવું',
+        transliteration: 'tarvu',
+        english: 'Swim'),
+    Word(
+        id: 'laugh',
+        gujarati: 'હસવું',
+        transliteration: 'hasvu',
+        english: 'Laugh'),
+    Word(
+        id: 'cry', gujarati: 'રડવું', transliteration: 'radvu', english: 'Cry'),
+    Word(
+        id: 'bathe',
+        gujarati: 'નહાવું',
+        transliteration: 'nahaavu',
+        english: 'Bathe'),
+  ],
+);
+
+const buildings = WordCategory(
+  id: 'buildings',
+  gujarati: 'ઇમારતો',
+  english: 'Buildings',
+  color: Color(0xFF64B5F6),
+  coverWordId: 'house',
+  premium: true,
+  words: [
+    Word(
+        id: 'house', gujarati: 'ઘર', transliteration: 'ghar', english: 'House'),
+    Word(
+        id: 'hut',
+        gujarati: 'ઝૂંપડી',
+        transliteration: 'jhumpdi',
+        english: 'Hut'),
+    Word(
+        id: 'school',
+        gujarati: 'શાળા',
+        transliteration: 'shaala',
+        english: 'School'),
+    Word(
+        id: 'hospital',
+        gujarati: 'દવાખાનું',
+        transliteration: 'davaakhaanu',
+        english: 'Hospital'),
+    Word(
+        id: 'temple',
+        gujarati: 'મંદિર',
+        transliteration: 'mandir',
+        english: 'Temple'),
+    Word(
+        id: 'shop',
+        gujarati: 'દુકાન',
+        transliteration: 'dukaan',
+        english: 'Shop'),
+    Word(
+        id: 'palace',
+        gujarati: 'મહેલ',
+        transliteration: 'mahel',
+        english: 'Palace'),
+    Word(
+        id: 'castle',
+        gujarati: 'કિલ્લો',
+        transliteration: 'killo',
+        english: 'Castle'),
+    Word(
+        id: 'tent',
+        gujarati: 'તંબુ',
+        transliteration: 'tambu',
+        english: 'Tent'),
+    Word(
+        id: 'lighthouse',
+        gujarati: 'દીવાદાંડી',
+        transliteration: 'deevaadaandi',
+        english: 'Lighthouse'),
+    Word(
+        id: 'bridge',
+        gujarati: 'પુલ',
+        transliteration: 'pul',
+        english: 'Bridge'),
+    Word(
+        id: 'barn',
+        gujarati: 'કોઠાર',
+        transliteration: 'kothaar',
+        english: 'Barn'),
+    Word(
+        id: 'library',
+        gujarati: 'પુસ્તકાલય',
+        transliteration: 'pustakaalay',
+        english: 'Library'),
+    Word(
+        id: 'station',
+        gujarati: 'સ્ટેશન',
+        transliteration: 'station',
+        english: 'Station'),
+    Word(
+        id: 'windmill',
+        gujarati: 'પવનચક્કી',
+        transliteration: 'pavanchakki',
+        english: 'Windmill'),
+  ],
+);
+
+const body = WordCategory(
+  id: 'body',
+  gujarati: 'શરીર',
+  english: 'Body',
+  color: Color(0xFFF48FB1),
+  coverWordId: 'hand',
+  premium: true,
+  words: [
+    Word(id: 'eye', gujarati: 'આંખ', transliteration: 'aankh', english: 'Eye'),
+    Word(id: 'ear', gujarati: 'કાન', transliteration: 'kaan', english: 'Ear'),
+    Word(id: 'nose', gujarati: 'નાક', transliteration: 'naak', english: 'Nose'),
+    Word(
+        id: 'mouth',
+        gujarati: 'મોઢું',
+        transliteration: 'modhu',
+        english: 'Mouth'),
+    Word(
+        id: 'teeth',
+        gujarati: 'દાંત',
+        transliteration: 'daant',
+        english: 'Teeth'),
+    Word(
+        id: 'tongue',
+        gujarati: 'જીભ',
+        transliteration: 'jeebh',
+        english: 'Tongue'),
+    Word(
+        id: 'hand', gujarati: 'હાથ', transliteration: 'haath', english: 'Hand'),
+    Word(
+        id: 'finger',
+        gujarati: 'આંગળી',
+        transliteration: 'aangli',
+        english: 'Finger'),
+    Word(id: 'foot', gujarati: 'પગ', transliteration: 'pag', english: 'Foot'),
+    Word(id: 'hair', gujarati: 'વાળ', transliteration: 'vaal', english: 'Hair'),
+    Word(
+        id: 'head',
+        gujarati: 'માથું',
+        transliteration: 'maathu',
+        english: 'Head'),
+    Word(
+        id: 'neck',
+        gujarati: 'ગરદન',
+        transliteration: 'gardan',
+        english: 'Neck'),
+    Word(
+        id: 'shoulder',
+        gujarati: 'ખભો',
+        transliteration: 'khabho',
+        english: 'Shoulder'),
+    Word(
+        id: 'tummy', gujarati: 'પેટ', transliteration: 'pet', english: 'Tummy'),
+    Word(
+        id: 'knee',
+        gujarati: 'ઘૂંટણ',
+        transliteration: 'ghuntan',
+        english: 'Knee'),
+  ],
+);
+
+const categories = [animals, fruits, verbs, buildings, body];

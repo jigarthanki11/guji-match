@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../../app.dart';
 import '../../data/words.dart';
 import '../../services/progress_store.dart';
+import '../../services/purchases/purchase_store.dart';
 import '../../services/settings_store.dart';
-import '../puzzle/puzzle_layout.dart';
+import '../paywall/paywall_screen.dart';
 
 class ParentScreen extends StatelessWidget {
   const ParentScreen({super.key});
@@ -14,9 +14,7 @@ class ParentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsStore>();
-    final progress = context.watch<ProgressStore>();
-    final learned = categories.fold(0, (n, c) => n + progress.learnedIn(c));
-    final total = categories.fold(0, (n, c) => n + c.words.length);
+    final purchases = context.watch<PurchaseStore>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Parent area'),
@@ -94,8 +92,45 @@ class ParentScreen extends StatelessWidget {
                     },
                   ),
               ]),
-              _Heading('Words learned: $learned of $total'),
-              for (final c in categories) _CategoryProgress(category: c),
+              const _Heading('Purchases'),
+              _Card(children: [
+                if (purchases.unlocked)
+                  const ListTile(
+                    key: Key('parent-unlocked'),
+                    leading:
+                        Icon(Icons.check_circle_rounded, color: AppColors.go),
+                    title: Text('All categories unlocked'),
+                  )
+                else
+                  ListTile(
+                    key: const Key('parent-unlock'),
+                    leading: const Icon(Icons.lock_open_rounded),
+                    title: const Text('Unlock all categories'),
+                    subtitle: Text(
+                      purchases.product == null || purchases.product!.isPreview
+                          ? 'One-time purchase'
+                          : 'One-time purchase · ${purchases.product!.price}',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => openPaywall(context, skipGate: true),
+                  ),
+                if (!purchases.unlocked)
+                  ListTile(
+                    key: const Key('parent-restore'),
+                    leading: const Icon(Icons.restore_rounded),
+                    title: Text(
+                      purchases.state == PurchaseState.restoring
+                          ? 'Checking…'
+                          : 'Restore purchases',
+                    ),
+                    subtitle: purchases.message == null
+                        ? null
+                        : Text(purchases.message!),
+                    onTap: purchases.state == PurchaseState.idle
+                        ? purchases.restore
+                        : null,
+                  ),
+              ]),
               const SizedBox(height: 24),
               Center(
                 child: OutlinedButton.icon(
@@ -161,81 +196,4 @@ class _Card extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       );
-}
-
-class _CategoryProgress extends StatelessWidget {
-  const _CategoryProgress({required this.category});
-  final WordCategory category;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = context.watch<ProgressStore>();
-    final pieces = PuzzleLayout.forLevel(progress.levelOf(category)).count;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: _Card(children: [
-        ListTile(
-          title: Text(
-            '${category.english} · ${category.gujarati}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          subtitle: Text(
-            '${progress.learnedIn(category)} of ${category.words.length} learned · auto level: $pieces pieces',
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final w in category.words)
-                _WordChip(
-                    word: w,
-                    learned: progress.isLearned(w),
-                    color: category.color),
-            ],
-          ),
-        ),
-      ]),
-    );
-  }
-}
-
-class _WordChip extends StatelessWidget {
-  const _WordChip(
-      {required this.word, required this.learned, required this.color});
-  final Word word;
-  final bool learned;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: learned ? 1 : 0.45,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
-        decoration: BoxDecoration(
-          color: learned ? color.withValues(alpha: 0.2) : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: learned ? color : Colors.black26),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-                width: 32,
-                height: 32,
-                child: SvgPicture.asset(word.imageAsset)),
-            const SizedBox(width: 6),
-            Text('${word.gujarati} · ${word.english}'),
-            if (learned) ...[
-              const SizedBox(width: 4),
-              Icon(Icons.check_circle_rounded, size: 18, color: AppColors.go),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }

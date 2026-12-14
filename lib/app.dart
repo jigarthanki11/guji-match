@@ -38,6 +38,7 @@ class GujaratiMatchApp extends StatelessWidget {
             surface: AppColors.background,
           ),
           scaffoldBackgroundColor: AppColors.background,
+          splashFactory: InkRipple.splashFactory,
           textTheme: const TextTheme().apply(
             bodyColor: AppColors.ink,
             displayColor: AppColors.ink,

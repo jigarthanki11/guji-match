@@ -8,9 +8,16 @@ import '../../services/audio_service.dart';
 import 'widgets/confetti.dart';
 
 class CategoryCompleteScreen extends StatefulWidget {
-  const CategoryCompleteScreen({super.key, required this.category});
+  const CategoryCompleteScreen({
+    super.key,
+    required this.category,
+    this.nextPieces,
+  });
 
   final WordCategory category;
+
+  /// Set when the category just moved up a level.
+  final int? nextPieces;
 
   @override
   State<CategoryCompleteScreen> createState() => _CategoryCompleteScreenState();
@@ -54,6 +61,26 @@ class _CategoryCompleteScreenState extends State<CategoryCompleteScreen> {
                         color: AppColors.ink.withValues(alpha: 0.6),
                       ),
                     ),
+                    if (widget.nextPieces != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Icon(Icons.extension_rounded,
+                                color: category.color, size: 30),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Next time: ${widget.nextPieces}-piece puzzles!',
+                              key: const Key('level-up'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.w800),
+                            ),
+                          ],
+                        ),
+                      ),
                     const SizedBox(height: 24),
                     Wrap(
                       alignment: WrapAlignment.center,

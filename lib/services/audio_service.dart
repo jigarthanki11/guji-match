@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../data/words.dart';
+import 'settings_store.dart';
 
 enum Sfx { pop, oops, success }
 
@@ -94,4 +95,28 @@ class DeviceAudioService implements AudioService {
     _wordPlayer.dispose();
     _tts.stop();
   }
+}
+
+/// Passes sound through to [inner] only when the parent settings allow it.
+class SettingsAwareAudio implements AudioService {
+  SettingsAwareAudio(this.inner, this.settings);
+
+  final AudioService inner;
+  final SettingsStore settings;
+
+  @override
+  Future<void> init() => inner.init();
+
+  @override
+  Future<void> play(Sfx sfx) async {
+    if (settings.sfxOn) await inner.play(sfx);
+  }
+
+  @override
+  Future<void> speak(Word word) async {
+    if (settings.speechOn) await inner.speak(word);
+  }
+
+  @override
+  void dispose() => inner.dispose();
 }

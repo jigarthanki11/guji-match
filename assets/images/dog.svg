@@ -1,15 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-  <!-- Dog head -->
-  <circle cx="100" cy="80" r="40" fill="#8B4513"/>
-  <!-- Dog ears -->
-  <path d="M60 60 Q40 40 60 20 Q80 40 60 60" fill="#8B4513"/>
-  <path d="M140 60 Q160 40 140 20 Q120 40 140 60" fill="#8B4513"/>
-  <!-- Dog eyes -->
-  <circle cx="80" cy="70" r="5" fill="white"/>
-  <circle cx="120" cy="70" r="5" fill="white"/>
-  <!-- Dog nose -->
-  <circle cx="100" cy="90" r="8" fill="black"/>
-  <!-- Dog mouth -->
-  <path d="M85 100 Q100 110 115 100" stroke="black" fill="none" stroke-width="2"/>
-</svg> 
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="168" rx="58" ry="22" fill="#C98A4B"/>
+  <path d="M38 52 Q22 60 26 104 Q30 130 50 124 Q62 100 60 64 Z" fill="#7A4A26"/>
+  <path d="M162 52 Q178 60 174 104 Q170 130 150 124 Q138 100 140 64 Z" fill="#7A4A26"/>
+  <ellipse cx="100" cy="92" rx="56" ry="54" fill="#D9A066"/>
+  <ellipse cx="100" cy="118" rx="32" ry="24" fill="#F3D9B5"/>
+  <ellipse cx="126" cy="76" rx="16" ry="18" fill="#B8783E"/>
+  <circle cx="78" cy="80" r="8" fill="#2B1D14"/><circle cx="81" cy="77" r="2.6" fill="#fff"/>
+  <circle cx="124" cy="80" r="8" fill="#2B1D14"/><circle cx="127" cy="77" r="2.6" fill="#fff"/>
+  <ellipse cx="100" cy="106" rx="11" ry="8" fill="#2B1D14"/>
+  <path d="M100 114 V122 M88 122 Q100 132 112 122" stroke="#2B1D14" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M94 126 Q100 142 106 126 Z" fill="#F07A8A"/>
+</svg>

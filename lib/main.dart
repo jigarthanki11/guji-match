@@ -1,31 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'features/game/controllers/drag_drop_controller.dart';
-import 'features/game/screens/game_screen.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => DragDropController(),
-      child: const MyApp(),
-    ),
-  );
+import 'app.dart';
+import 'services/audio_service.dart';
+import 'services/progress_store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  final prefs = await SharedPreferences.getInstance();
+  final audio = DeviceAudioService();
+  await audio.init();
+  runApp(GujaratiMatchApp(progress: ProgressStore(prefs), audio: audio));
 }
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Little Learners: Gujarati Match',
-      theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-        fontFamily: 'Roboto',
-      ),
-      home: const GameScreen(),
-      debugShowCheckedModeBanner: false,
-    );
-  }
-} 

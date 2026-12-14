@@ -1,11 +1,11 @@
 {
-    "name": "gujarati_match",
-    "short_name": "gujarati_match",
+    "name": "Little Learners: Gujarati Match",
+    "short_name": "Gujarati Match",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A toddler game for learning Gujarati words with picture puzzles.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -11,20 +11,24 @@ import '../../data/words.dart';
 import '../../services/audio_service.dart';
 import '../../services/progress_store.dart';
 import 'category_complete_screen.dart';
+import '../../services/settings_store.dart';
+import 'puzzle_layout.dart';
 import 'puzzle_round.dart';
 import 'widgets/confetti.dart';
-import 'widgets/puzzle_half.dart';
+import 'widgets/puzzle_piece_view.dart';
 
 class PuzzleScreen extends StatefulWidget {
   const PuzzleScreen({
     super.key,
     required this.category,
     this.startIndex = 0,
+    this.layout = PuzzleLayout.halves,
     this.random,
   });
 
   final WordCategory category;
   final int startIndex;
+  final PuzzleLayout layout;
   final Random? random;
 
   @override
@@ -34,7 +38,8 @@ class PuzzleScreen extends StatefulWidget {
 class _PuzzleScreenState extends State<PuzzleScreen>
     with SingleTickerProviderStateMixin {
   late int _index = widget.startIndex;
-  late PuzzleRound _round = PuzzleRound(_word, random: widget.random);
+  late PuzzleRound _round =
+      PuzzleRound(_word, layout: widget.layout, random: widget.random);
   late final AnimationController _tick = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
@@ -51,7 +56,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     super.dispose();
   }
 
-  void _onDrop(Half piece, Half slot) {
+  void _onDrop(int piece, int slot) {
     final result = _round.drop(piece, slot);
     switch (result) {
       case DropResult.placed:
@@ -85,13 +90,23 @@ class _PuzzleScreenState extends State<PuzzleScreen>
     if (_index + 1 < widget.category.words.length) {
       setState(() {
         _index++;
-        _round = PuzzleRound(_word, random: widget.random);
+        _round =
+            PuzzleRound(_word, layout: widget.layout, random: widget.random);
         _tick.reset();
       });
     } else {
+      final progress = context.read<ProgressStore>();
+      final auto = context.read<SettingsStore>().difficulty == Difficulty.auto;
+      final before = progress.levelOf(widget.category);
+      progress.finishCategory(widget.category, levelUp: auto);
+      final after = progress.levelOf(widget.category);
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => CategoryCompleteScreen(category: widget.category),
+          builder: (_) => CategoryCompleteScreen(
+            category: widget.category,
+            nextPieces:
+                after > before ? PuzzleLayout.forLevel(after).count : null,
+          ),
         ),
       );
     }
@@ -251,7 +266,7 @@ class _Board extends StatelessWidget {
   final PuzzleRound round;
   final Color color;
   final Animation<double> tick;
-  final void Function(Half piece, Half slot) onDrop;
+  final void Function(int piece, int slot) onDrop;
   final VoidCallback onTap;
 
   @override
@@ -280,17 +295,17 @@ class _Board extends StatelessWidget {
                   opacity: 0.14,
                   child: SvgPicture.asset(
                     round.word.imageAsset,
-                    colorFilter:
-                        const ColorFilter.mode(Colors.blueGrey, BlendMode.srcIn),
+                    colorFilter: const ColorFilter.mode(
+                        Colors.blueGrey, BlendMode.srcIn),
                   ),
                 ),
               ),
             ),
-            Row(
-              children: [
-                for (final half in Half.values) _slot(half),
-              ],
-            ),
+            for (var i = 0; i < round.layout.count; i++)
+              Positioned.fromRect(
+                rect: _scale(round.layout.pieces[i], size),
+                child: _slot(i),
+              ),
             Positioned(
               top: -size * 0.05,
               right: -size * 0.05,
@@ -309,35 +324,35 @@ class _Board extends StatelessWidget {
     );
   }
 
-  Widget _slot(Half half) {
-    return DragTarget<Half>(
-      key: Key('slot-${half.name}'),
-      onWillAcceptWithDetails: (_) => !round.isPlaced(half),
-      onAcceptWithDetails: (d) => onDrop(d.data, half),
+  static Rect _scale(Rect r, double s) =>
+      Rect.fromLTWH(r.left * s, r.top * s, r.width * s, r.height * s);
+
+  Widget _slot(int i) {
+    final piece = round.layout.pieces[i];
+    return DragTarget<int>(
+      key: Key('slot-$i'),
+      onWillAcceptWithDetails: (_) => !round.isPlaced(i),
+      onAcceptWithDetails: (d) => onDrop(d.data, i),
       builder: (context, candidates, _) {
-        if (round.isPlaced(half)) {
-          return PuzzleHalf(
+        if (round.isPlaced(i)) {
+          return PuzzlePieceView(
             imageAsset: round.word.imageAsset,
-            half: half,
+            piece: piece,
             size: size,
             color: color,
             joined: true,
           );
         }
         final hovering = candidates.isNotEmpty;
-        final r = Radius.circular(size * 0.12);
         return AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          width: size / 2,
-          height: size,
           decoration: BoxDecoration(
-            color: hovering ? color.withValues(alpha: 0.25) : Colors.transparent,
-            borderRadius: half == Half.left
-                ? BorderRadius.horizontal(left: r)
-                : BorderRadius.horizontal(right: r),
+            color:
+                hovering ? color.withValues(alpha: 0.25) : Colors.transparent,
+            borderRadius: PuzzlePieceView.radiusFor(piece, size, joined: true),
             border: Border.all(
               color: hovering ? color : color.withValues(alpha: 0.45),
-              width: hovering ? 5 : 3,
+              width: hovering ? 5 : 2,
             ),
           ),
         );
@@ -360,46 +375,55 @@ class _Tray extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pieceSize = size * 0.85;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        for (final half in round.trayPieces)
-          Draggable<Half>(
-            key: Key('piece-${half.name}'),
-            data: half,
-            dragAnchorStrategy: pointerDragAnchorStrategy,
-            feedback: Transform.translate(
-              offset: Offset(-size / 4, -size / 2),
-              child: PuzzleHalf(
-                imageAsset: round.word.imageAsset,
-                half: half,
-                size: size,
-                color: color,
-                elevated: true,
+    final trayScale = size * 0.85;
+    final word = round.word;
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        runAlignment: WrapAlignment.center,
+        spacing: size * 0.05,
+        runSpacing: size * 0.05,
+        children: [
+          for (final i in round.trayPieces)
+            Draggable<int>(
+              key: Key('piece-$i'),
+              data: i,
+              dragAnchorStrategy: pointerDragAnchorStrategy,
+              feedback: Transform.translate(
+                offset: Offset(
+                  -round.layout.pieces[i].width * size / 2,
+                  -round.layout.pieces[i].height * size / 2,
+                ),
+                child: PuzzlePieceView(
+                  imageAsset: word.imageAsset,
+                  piece: round.layout.pieces[i],
+                  size: size,
+                  color: color,
+                  elevated: true,
+                ),
+              ),
+              childWhenDragging: Opacity(
+                opacity: 0.25,
+                child: PuzzlePieceView(
+                  imageAsset: word.imageAsset,
+                  piece: round.layout.pieces[i],
+                  size: trayScale,
+                  color: color,
+                ),
+              ),
+              child: _Bobbing(
+                phase: (i % 3) / 3,
+                child: PuzzlePieceView(
+                  imageAsset: word.imageAsset,
+                  piece: round.layout.pieces[i],
+                  size: trayScale,
+                  color: color,
+                  elevated: true,
+                ),
               ),
             ),
-            childWhenDragging: Opacity(
-              opacity: 0.25,
-              child: PuzzleHalf(
-                imageAsset: round.word.imageAsset,
-                half: half,
-                size: pieceSize,
-                color: color,
-              ),
-            ),
-            child: _Bobbing(
-              phase: half.index * 0.5,
-              child: PuzzleHalf(
-                imageAsset: round.word.imageAsset,
-                half: half,
-                size: pieceSize,
-                color: color,
-                elevated: true,
-              ),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

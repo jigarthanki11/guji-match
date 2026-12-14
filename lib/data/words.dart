@@ -48,12 +48,26 @@ const animals = WordCategory(
   color: Color(0xFF7CC6A4),
   coverWordId: 'lion',
   words: [
-    Word(id: 'dog', gujarati: 'કૂતરો', transliteration: 'kutro', english: 'Dog'),
-    Word(id: 'cat', gujarati: 'બિલાડી', transliteration: 'biladi', english: 'Cat'),
+    Word(
+        id: 'dog', gujarati: 'કૂતરો', transliteration: 'kutro', english: 'Dog'),
+    Word(
+        id: 'cat',
+        gujarati: 'બિલાડી',
+        transliteration: 'biladi',
+        english: 'Cat'),
     Word(id: 'cow', gujarati: 'ગાય', transliteration: 'gaay', english: 'Cow'),
-    Word(id: 'elephant', gujarati: 'હાથી', transliteration: 'haathi', english: 'Elephant'),
-    Word(id: 'lion', gujarati: 'સિંહ', transliteration: 'sinh', english: 'Lion'),
-    Word(id: 'fish', gujarati: 'માછલી', transliteration: 'maachhli', english: 'Fish'),
+    Word(
+        id: 'elephant',
+        gujarati: 'હાથી',
+        transliteration: 'haathi',
+        english: 'Elephant'),
+    Word(
+        id: 'lion', gujarati: 'સિંહ', transliteration: 'sinh', english: 'Lion'),
+    Word(
+        id: 'fish',
+        gujarati: 'માછલી',
+        transliteration: 'maachhli',
+        english: 'Fish'),
   ],
 );
 
@@ -64,12 +78,36 @@ const fruits = WordCategory(
   color: Color(0xFFFFB74D),
   coverWordId: 'mango',
   words: [
-    Word(id: 'mango', gujarati: 'કેરી', transliteration: 'keri', english: 'Mango'),
-    Word(id: 'banana', gujarati: 'કેળું', transliteration: 'kelu', english: 'Banana'),
-    Word(id: 'apple', gujarati: 'સફરજન', transliteration: 'safarjan', english: 'Apple'),
-    Word(id: 'grapes', gujarati: 'દ્રાક્ષ', transliteration: 'draksh', english: 'Grapes'),
-    Word(id: 'orange', gujarati: 'નારંગી', transliteration: 'narangi', english: 'Orange'),
-    Word(id: 'watermelon', gujarati: 'તરબૂચ', transliteration: 'tarbuch', english: 'Watermelon'),
+    Word(
+        id: 'mango',
+        gujarati: 'કેરી',
+        transliteration: 'keri',
+        english: 'Mango'),
+    Word(
+        id: 'banana',
+        gujarati: 'કેળું',
+        transliteration: 'kelu',
+        english: 'Banana'),
+    Word(
+        id: 'apple',
+        gujarati: 'સફરજન',
+        transliteration: 'safarjan',
+        english: 'Apple'),
+    Word(
+        id: 'grapes',
+        gujarati: 'દ્રાક્ષ',
+        transliteration: 'draksh',
+        english: 'Grapes'),
+    Word(
+        id: 'orange',
+        gujarati: 'નારંગી',
+        transliteration: 'narangi',
+        english: 'Orange'),
+    Word(
+        id: 'watermelon',
+        gujarati: 'તરબૂચ',
+        transliteration: 'tarbuch',
+        english: 'Watermelon'),
   ],
 );
 

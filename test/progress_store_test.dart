@@ -15,20 +15,49 @@ void main() {
     await store.markCompleted(animals.words[0]);
     await store.markCompleted(animals.words[1]);
     expect(store.completedIn(animals), 2);
+    expect(store.learnedIn(animals), 2);
     expect(store.completedIn(fruits), 0);
     expect(store.resumeIndex(animals), 2);
 
     final reloaded = ProgressStore(prefs);
     expect(reloaded.completedIn(animals), 2);
+    expect(reloaded.learnedIn(animals), 2);
   });
 
-  test('resumes from the start once a category is finished', () async {
-    final store = ProgressStore(await SharedPreferences.getInstance());
-    for (final w in fruits.words) {
-      await store.markCompleted(w);
+  test('finishing a category clears its stars and levels it up', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = ProgressStore(prefs);
+    for (var level = 0; level < 4; level++) {
+      for (final w in fruits.words) {
+        await store.markCompleted(w);
+      }
+      await store.finishCategory(fruits, levelUp: true);
+      expect(store.completedIn(fruits), 0);
+      expect(store.learnedIn(fruits), fruits.words.length);
     }
-    expect(store.resumeIndex(fruits), 0);
+    expect(store.levelOf(fruits), ProgressStore.maxLevel);
+    expect(store.levelOf(animals), 0);
+    expect(ProgressStore(prefs).levelOf(fruits), ProgressStore.maxLevel);
+
+    await store.finishCategory(animals, levelUp: false);
+    expect(store.levelOf(animals), 0);
+  });
+
+  test('reset clears everything', () async {
+    final store = ProgressStore(await SharedPreferences.getInstance());
+    await store.markCompleted(fruits.words.first);
+    await store.finishCategory(fruits, levelUp: true);
     await store.reset();
-    expect(store.completedIn(fruits), 0);
+    expect(store.learnedIn(fruits), 0);
+    expect(store.levelOf(fruits), 0);
+  });
+
+  test('keeps progress saved by v1', () async {
+    SharedPreferences.setMockInitialValues({
+      'completed_words': ['dog', 'cat'],
+    });
+    final store = ProgressStore(await SharedPreferences.getInstance());
+    expect(store.completedIn(animals), 2);
+    expect(store.learnedIn(animals), 2);
   });
 }

@@ -1,32 +1,50 @@
 import 'dart:math';
 
 import '../../data/words.dart';
-
-/// Which half of the picture a piece (or a slot) is.
-enum Half { left, right }
+import 'puzzle_layout.dart';
 
 /// Result of dropping a piece onto a slot.
 enum DropResult { placed, wrongSlot, ignored }
 
-/// Pure game state for assembling one word's two-piece picture.
+/// Pure game state for assembling one word's picture. Pieces and slots are
+/// identified by their index in [layout].
 class PuzzleRound {
-  PuzzleRound(this.word, {Random? random})
-      : trayOrder = List.unmodifiable([...Half.values]..shuffle(random));
+  PuzzleRound(this.word, {this.layout = PuzzleLayout.halves, Random? random})
+      : trayOrder = List.unmodifiable(_shuffled(layout.count, random));
 
   final Word word;
+  final PuzzleLayout layout;
 
   /// Order the pieces appear in the tray.
-  final List<Half> trayOrder;
-  final Set<Half> _placed = {};
+  final List<int> trayOrder;
+  final Set<int> _placed = {};
 
-  bool isPlaced(Half half) => _placed.contains(half);
+  static List<int> _shuffled(int n, Random? random) {
+    final ids = List.generate(n, (i) => i);
+    final sorted = List.of(ids);
+    ids.shuffle(random);
+    // With 3+ pieces, never hand over the pieces already in order.
+    while (n >= 3 && _same(ids, sorted)) {
+      ids.shuffle(random);
+    }
+    return ids;
+  }
 
-  List<Half> get trayPieces =>
-      trayOrder.where((h) => !_placed.contains(h)).toList();
+  static bool _same(List<int> a, List<int> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
-  bool get isComplete => _placed.length == Half.values.length;
+  bool isPlaced(int piece) => _placed.contains(piece);
 
-  DropResult drop(Half piece, Half slot) {
+  List<int> get trayPieces =>
+      trayOrder.where((p) => !_placed.contains(p)).toList();
+
+  bool get isComplete => _placed.length == layout.count;
+
+  DropResult drop(int piece, int slot) {
     if (_placed.contains(piece) || _placed.contains(slot)) {
       return DropResult.ignored;
     }

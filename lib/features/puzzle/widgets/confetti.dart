@@ -21,8 +21,12 @@ class _Particle {
         color = _colors[r.nextInt(_colors.length)];
 
   static const _colors = [
-    Color(0xFFEF5350), Color(0xFFFFCA28), Color(0xFF66BB6A),
-    Color(0xFF42A5F5), Color(0xFFAB47BC), Color(0xFFFF7043),
+    Color(0xFFEF5350),
+    Color(0xFFFFCA28),
+    Color(0xFF66BB6A),
+    Color(0xFF42A5F5),
+    Color(0xFFAB47BC),
+    Color(0xFFFF7043),
   ];
 
   final double angle, speed, spin, size;
@@ -80,7 +84,8 @@ class _ConfettiPainter extends CustomPainter {
       canvas.rotate(p.spin * t);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.6),
+          Rect.fromCenter(
+              center: Offset.zero, width: p.size, height: p.size * 0.6),
           const Radius.circular(2),
         ),
         paint,

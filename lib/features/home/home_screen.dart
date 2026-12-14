@@ -7,6 +7,10 @@ import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../data/words.dart';
 import '../../services/progress_store.dart';
+import '../../services/settings_store.dart';
+import '../parent/parent_gate.dart';
+import '../parent/parent_screen.dart';
+import '../puzzle/puzzle_layout.dart';
 import '../puzzle/puzzle_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -14,6 +18,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shown = context.watch<SettingsStore>().shownCategories;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -28,31 +33,47 @@ class HomeScreen extends StatelessWidget {
               cardH = min((c.maxHeight - 200) / 2, cardW * 0.9);
             }
             final cards = [
-              for (final category in categories)
+              for (final category in shown)
                 SizedBox(
                   width: cardW,
                   height: cardH,
                   child: _CategoryCard(category: category),
                 ),
             ];
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  GestureDetector(
-                    onLongPress: () => _confirmReset(context),
-                    child: const _Title(),
+            return Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      const _Title(),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: Flex(
+                          direction:
+                              landscape ? Axis.horizontal : Axis.vertical,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: cards,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: Flex(
-                      direction: landscape ? Axis.horizontal : Axis.vertical,
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: cards,
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: IconButton(
+                    key: const Key('parent-button'),
+                    tooltip: 'Parent area',
+                    icon: Icon(
+                      Icons.settings_rounded,
+                      size: 28,
+                      color: AppColors.ink.withValues(alpha: 0.35),
                     ),
+                    onPressed: () => _openParentArea(context),
                   ),
-                ],
-              ),
+                ),
+              ],
             );
           },
         ),
@@ -60,27 +81,11 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// Hidden behind a long-press so toddlers don't wipe progress by accident.
-  Future<void> _confirmReset(BuildContext context) async {
-    final progress = context.read<ProgressStore>();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Reset progress?'),
-        content: const Text('This clears all completed words.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset'),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) await progress.reset();
+  Future<void> _openParentArea(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    if (await showParentGate(context)) {
+      navigator.push(MaterialPageRoute(builder: (_) => const ParentScreen()));
+    }
   }
 }
 
@@ -123,6 +128,10 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressStore>();
+    final fixed = context.watch<SettingsStore>().difficulty.pieces;
+    final layout = fixed != null
+        ? PuzzleLayout.forCount(fixed)
+        : PuzzleLayout.forLevel(progress.levelOf(category));
     final done = progress.completedIn(category);
     final total = category.words.length;
     return Material(
@@ -138,6 +147,7 @@ class _CategoryCard extends StatelessWidget {
             builder: (_) => PuzzleScreen(
               category: category,
               startIndex: progress.resumeIndex(category),
+              layout: layout,
             ),
           ),
         ),
@@ -176,6 +186,31 @@ class _CategoryCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      Container(
+                        key: Key('pieces-${category.id}'),
+                        margin: const EdgeInsets.only(right: 10),
+                        padding: const EdgeInsets.fromLTRB(6, 2, 10, 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.extension_rounded,
+                                size: 22, color: Colors.white),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${layout.count}',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       for (var i = 0; i < total; i++)
                         Icon(
                           Icons.star_rounded,

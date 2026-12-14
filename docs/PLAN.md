@@ -83,7 +83,27 @@ assets/
 5. `flutter analyze`, tests, web build, screenshot review at phone & tablet sizes
 6. README, commit, push
 
-## Later (not v1)
-- Record native-speaker audio for all 12 words
-- More categories (colours, numbers, letters), 3–4 piece puzzles for older kids
-- Parent settings (sound on/off), app icon & store listing
+## v2: harder puzzles and a parent area
+
+### Harder puzzles
+| Level | Pieces | Cut |
+|---|---|---|
+| 1 | 2 | left / right halves |
+| 2 | 3 | three vertical strips |
+| 3 | 4 | 2 x 2 quarters |
+
+- **Auto mode (default):** each category starts at level 1. Finishing every word in it moves that category up one level, to a maximum of 4 pieces. The stars then reset for the new level.
+- **Fixed mode:** a parent can lock the game to 2, 3 or 4 pieces.
+- The home cards show the current piece count.
+
+### Parent area
+- Reached by a small gear on the home screen, behind a grown-up check: a sum with four answer buttons, which toddlers can't solve.
+- Settings: sound effects on/off, spoken words on/off, difficulty (Auto / 2 / 3 / 4 pieces), and which categories are shown (at least one stays on).
+- Progress: for each category, the current level and which words have been learned (completed at least once, at any level).
+- Reset all progress, with a confirmation.
+
+## Later
+- Recordings of native-speaker audio (device voice for now)
+- More categories (colours, numbers, letters)
+- App icon and store listing
+

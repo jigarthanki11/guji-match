@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'features/home/home_screen.dart';
 import 'services/audio_service.dart';
 import 'services/progress_store.dart';
+import 'services/settings_store.dart';
 
 class AppColors {
   static const background = Color(0xFFFFF8EC);
@@ -15,10 +16,12 @@ class GujaratiMatchApp extends StatelessWidget {
   const GujaratiMatchApp({
     super.key,
     required this.progress,
+    required this.settings,
     required this.audio,
   });
 
   final ProgressStore progress;
+  final SettingsStore settings;
   final AudioService audio;
 
   @override
@@ -26,6 +29,7 @@ class GujaratiMatchApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<ProgressStore>.value(value: progress),
+        ChangeNotifierProvider<SettingsStore>.value(value: settings),
         Provider<AudioService>.value(value: audio),
       ],
       child: MaterialApp(

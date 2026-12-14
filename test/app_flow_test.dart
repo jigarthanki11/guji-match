@@ -9,10 +9,15 @@ import 'package:gujarati_match/features/puzzle/category_complete_screen.dart';
 import 'package:gujarati_match/features/puzzle/puzzle_layout.dart';
 import 'package:gujarati_match/features/puzzle/puzzle_screen.dart';
 import 'package:gujarati_match/services/audio_service.dart';
+import 'package:gujarati_match/features/paywall/paywall_screen.dart';
 import 'package:gujarati_match/services/progress_store.dart';
+import 'package:gujarati_match/services/purchases/purchase_store.dart';
+import 'package:gujarati_match/services/purchases/store_backend.dart';
 import 'package:gujarati_match/services/settings_store.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_store.dart';
 
 Future<void> settle(WidgetTester tester, [int ms = 1000]) async {
   for (var t = 0; t < ms; t += 100) {
@@ -32,6 +37,22 @@ Future<void> dragPiece(WidgetTester tester, int piece, int slot) async {
   await settle(tester, 400);
 }
 
+/// Answers the grown-up check that is open on screen.
+Future<void> answerGate(WidgetTester tester, {bool correctly = true}) async {
+  final q =
+      (tester.widget(find.byKey(const Key('gate-question'))) as Text).data!;
+  final m = RegExp(r'(\d+) × (\d+)').firstMatch(q)!;
+  final answer = int.parse(m[1]!) * int.parse(m[2]!);
+  final button = correctly
+      ? find.byKey(Key('gate-$answer'))
+      : find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          RegExp(r'^gate-\d+$').hasMatch((w.key as ValueKey<String>).value) &&
+          (w.key as ValueKey<String>).value != 'gate-$answer');
+  await tester.tap(button.first);
+  await settle(tester);
+}
+
 /// Drags every piece still in the tray onto its slot.
 Future<void> solve(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
@@ -46,6 +67,8 @@ void main() {
   late SilentAudioService audio;
   late ProgressStore progress;
   late SettingsStore settings;
+  late FakeStoreBackend backend;
+  late PurchaseStore purchases;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -53,6 +76,9 @@ void main() {
     audio = SilentAudioService();
     progress = ProgressStore(prefs);
     settings = SettingsStore(prefs);
+    backend = FakeStoreBackend();
+    purchases = PurchaseStore(prefs, backend);
+    await purchases.init();
   });
 
   void useScreen(WidgetTester tester, {Size size = const Size(390, 844)}) {
@@ -64,8 +90,12 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   }
 
-  Widget app() =>
-      GujaratiMatchApp(progress: progress, settings: settings, audio: audio);
+  Widget app() => GujaratiMatchApp(
+        progress: progress,
+        settings: settings,
+        purchases: purchases,
+        audio: audio,
+      );
 
   Widget puzzle(WordCategory category,
           {PuzzleLayout layout = PuzzleLayout.halves}) =>
@@ -85,8 +115,10 @@ void main() {
     useScreen(tester);
     await tester.pumpWidget(app());
     await tester.pump();
-    expect(find.text('પ્રાણીઓ  ·  Animals'), findsOneWidget);
-    expect(find.text('ફળો  ·  Fruits'), findsOneWidget);
+    for (final c in categories) {
+      expect(find.text(c.gujarati), findsOneWidget);
+      expect(find.text(c.english), findsOneWidget);
+    }
 
     await tester.tap(find.byKey(const Key('category-fruits')));
     await settle(tester);
@@ -193,29 +225,16 @@ void main() {
       await settle(tester, 500);
     }
 
-    int answer() {
-      final q =
-          (tester.widget(find.byKey(const Key('gate-question'))) as Text).data!;
-      final m = RegExp(r'(\d+) × (\d+)').firstMatch(q)!;
-      return int.parse(m[1]!) * int.parse(m[2]!);
-    }
-
     // A wrong answer keeps the parent area closed.
     await openGate();
-    final wrong = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key as ValueKey<String>).value.startsWith('gate-') &&
-        (w.key as ValueKey<String>).value != 'gate-${answer()}' &&
-        (w.key as ValueKey<String>).value != 'gate-question');
-    await tester.tap(wrong.first);
-    await settle(tester, 500);
+    await answerGate(tester, correctly: false);
     expect(find.byType(ParentScreen), findsNothing);
 
     // The right answer opens it.
     await openGate();
-    await tester.tap(find.byKey(Key('gate-${answer()}')));
-    await settle(tester);
+    await answerGate(tester);
     expect(find.byType(ParentScreen), findsOneWidget);
+    expect(find.textContaining('Words learned'), findsNothing);
 
     await tester.tap(find.byKey(const Key('sfx-switch')));
     await tester.pump();
@@ -235,20 +254,18 @@ void main() {
     expect(find.byKey(const Key('category-fruits')), findsOneWidget);
   });
 
-  testWidgets('parent area shows learned words and can reset progress',
-      (tester) async {
+  testWidgets('parent area can reset progress', (tester) async {
     useScreen(tester);
     await progress.markCompleted(animals.words.first);
     await tester.pumpWidget(MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: progress),
         ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider.value(value: purchases),
       ],
       child: const MaterialApp(home: ParentScreen()),
     ));
     await tester.pump();
-    expect(find.text('Words learned: 1 of 12'), findsOneWidget);
-
     await tester.scrollUntilVisible(
         find.byKey(const Key('reset-progress')), 300);
     await tester.tap(find.byKey(const Key('reset-progress')));
@@ -256,8 +273,82 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-reset')));
     await settle(tester, 500);
     expect(progress.learnedIn(animals), 0);
-    await tester.scrollUntilVisible(find.text('Words learned: 0 of 12'), -300);
-    expect(find.text('Words learned: 0 of 12'), findsOneWidget);
+  });
+
+  testWidgets('a paid category asks a grown-up, then unlocks after buying',
+      (tester) async {
+    useScreen(tester);
+    await tester.pumpWidget(app());
+    await tester.pump();
+    expect(find.byKey(const Key('locked-verbs')), findsOneWidget);
+    expect(find.byKey(const Key('locked-animals')), findsNothing);
+
+    // A wrong answer at the grown-up check goes nowhere.
+    await tester.tap(find.byKey(const Key('category-verbs')));
+    await settle(tester, 500);
+    await answerGate(tester, correctly: false);
+    expect(find.byType(PaywallScreen), findsNothing);
+    expect(backend.buys, 0);
+
+    await tester.tap(find.byKey(const Key('category-verbs')));
+    await settle(tester, 500);
+    await answerGate(tester);
+    expect(find.byType(PaywallScreen), findsOneWidget);
+    expect(find.text('Unlock for £2.99'), findsOneWidget);
+    expect(find.text('45 new pictures to learn in Gujarati'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('buy-button')));
+    await settle(tester);
+    expect(backend.buys, 1);
+    expect(find.byKey(const Key('paywall-unlocked')), findsOneWidget);
+
+    await tester.tap(find.text("Let's play"));
+    await settle(tester);
+    expect(find.byType(PuzzleScreen), findsOneWidget,
+        reason: 'goes straight to the category');
+    expect(find.byKey(const Key('piece-0')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('home-button')));
+    await settle(tester);
+    expect(find.byKey(const Key('locked-verbs')), findsNothing);
+    expect(find.byKey(const Key('stars-verbs')), findsOneWidget);
+  });
+
+  testWidgets('a cancelled purchase keeps the category locked', (tester) async {
+    useScreen(tester);
+    backend.buyResult = StoreEventKind.canceled;
+    await tester.pumpWidget(app());
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('category-body')));
+    await settle(tester, 500);
+    await answerGate(tester);
+    await tester.tap(find.byKey(const Key('buy-button')));
+    await settle(tester);
+    expect(purchases.unlocked, isFalse);
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.byType(PuzzleScreen), findsNothing);
+    expect(find.byKey(const Key('locked-body')), findsOneWidget);
+  });
+
+  testWidgets('restore purchases from the parent area', (tester) async {
+    useScreen(tester);
+    backend.ownsUnlock = true;
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: progress),
+        ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider.value(value: purchases),
+      ],
+      child: const MaterialApp(home: ParentScreen()),
+    ));
+    await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
+    await settle(tester, 500);
+    await tester.tap(find.byKey(const Key('parent-restore')));
+    await settle(tester);
+    expect(purchases.unlocked, isTrue);
+    expect(find.byKey(const Key('parent-unlocked')), findsOneWidget);
   });
 
   for (final size in const [Size(360, 640), Size(1280, 800), Size(820, 1180)]) {

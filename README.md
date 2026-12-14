@@ -4,9 +4,14 @@ A touch-first Flutter game that teaches toddlers Gujarati words. Each word is a
 two-piece picture puzzle: drag the left and right halves of the picture into
 place, and the app celebrates and says the word in Gujarati.
 
-## What's in v1
+## What's in the app
 
-- **12 words in 2 categories:** Animals (પ્રાણીઓ) and Fruits (ફળો)
+- **Free:** 12 words in 2 categories, Animals (પ્રાણીઓ) and Fruits (ફળો)
+- **Paid:** 45 more words in Actions (ક્રિયાઓ), Buildings (ઇમારતો) and Body (શરીર), with a one-time
+  in-app purchase through the App Store or Google Play. No account is needed. See
+  [`docs/IN_APP_PURCHASES.md`](docs/IN_APP_PURCHASES.md).
+- **Harder puzzles:** 2, 3 or 4 pieces, which grow as a child finishes a category
+- **Parent area:** behind a grown-up check, with sound, difficulty, categories, purchases and reset
 - **Gentle gameplay:** wrong drops softly bounce back, with no penalty
 - **Hints:** a faint outline shows what to build, and the pieces bob in the tray to invite a drag
 - **Celebration:** tick, confetti and the word shown large in Gujarati, with transliteration and English
@@ -44,7 +49,11 @@ word, the word is shown but not spoken.
 
 1. Add an original square SVG to `assets/images/<id>.svg`. Keep the subject
    centred, so that both halves are recognisable.
-2. Add a `Word(...)` entry to a category in `lib/data/words.dart`.
+2. Add a `Word(...)` entry to a category in `lib/data/words.dart`. Set
+   `premium: true` on a category to put it behind the unlock.
+
+The pictures for Actions, Buildings and Body are drawn by scripts in
+`tool/art/`. Edit those scripts, then run `python3 tool/art/generate.py`.
 
 ## Project structure
 

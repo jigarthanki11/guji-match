@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+
+import '../../app.dart';
+import '../../data/words.dart';
+import '../../services/audio_service.dart';
+import 'widgets/confetti.dart';
+
+class CategoryCompleteScreen extends StatefulWidget {
+  const CategoryCompleteScreen({super.key, required this.category});
+
+  final WordCategory category;
+
+  @override
+  State<CategoryCompleteScreen> createState() => _CategoryCompleteScreenState();
+}
+
+class _CategoryCompleteScreenState extends State<CategoryCompleteScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AudioService>().play(Sfx.success);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final category = widget.category;
+    return Scaffold(
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    const Text(
+                      'શાબાશ!',
+                      style: TextStyle(
+                        fontSize: 72,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                        height: 1.2,
+                      ),
+                    ),
+                    Text(
+                      'Well done! You finished ${category.english}.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: AppColors.ink.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 16,
+                      runSpacing: 16,
+                      children: [
+                        for (final word in category.words)
+                          _WordBadge(word: word, color: category.color),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    FilledButton.icon(
+                      key: const Key('done-button'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.go,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 36,
+                          vertical: 18,
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: 'BalooBhai2',
+                        ),
+                      ),
+                      icon: const Icon(Icons.home_rounded, size: 34),
+                      label: const Text('Home'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const Positioned.fill(child: ConfettiBurst(count: 120)),
+        ],
+      ),
+    );
+  }
+}
+
+class _WordBadge extends StatelessWidget {
+  const _WordBadge({required this.word, required this.color});
+
+  final Word word;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.read<AudioService>().speak(word),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 96,
+            height: 96,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 4),
+            ),
+            child: SvgPicture.asset(word.imageAsset),
+          ),
+          Text(
+            word.gujarati,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,76 +1,64 @@
 # Little Learners: Gujarati Match
 
-An educational game designed to help toddlers learn Gujarati words through a fun drag-and-drop matching game.
+A touch-first Flutter game that teaches toddlers Gujarati words. Each word is a
+two-piece picture puzzle: drag the left and right halves of the picture into
+place, and the app celebrates and says the word in Gujarati.
 
-## Features
+## What's in v1
 
-- Interactive drag-and-drop gameplay
-- Gujarati word matching with images
-- Score tracking
-- Visual feedback for correct matches
-- Child-friendly interface
+- **12 words in 2 categories:** Animals (પ્રાણીઓ) and Fruits (ફળો)
+- **Gentle gameplay:** wrong drops softly bounce back, with no penalty
+- **Hints:** a faint outline shows what to build, and the pieces bob in the tray to invite a drag
+- **Celebration:** tick, confetti and the word shown large in Gujarati, with transliteration and English
+- **Pronunciation:** spoken with device text-to-speech (`gu-IN`); you can add your own recordings (see below)
+- **Saved progress:** stars on the home screen, and the game resumes at the next unfinished word
+- **Layouts:** phones and tablets, in portrait and landscape
 
-## Getting Started
+See [`docs/PLAN.md`](docs/PLAN.md) for the product plan and roadmap.
 
-### Prerequisites
+## Running
 
-- Flutter SDK (version 3.0.0 or higher)
-- Dart SDK (version 3.0.0 or higher)
-- Android Studio / VS Code with Flutter extensions
+Requires Flutter 3.27 or newer.
 
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/gujarati_match.git
-```
-
-2. Navigate to the project directory:
-```bash
-cd gujarati_match
-```
-
-3. Install dependencies:
 ```bash
 flutter pub get
-```
-
-4. Run the app:
-```bash
 flutter run
 ```
 
-## Game Instructions
+To run the tests:
 
-1. The game presents a set of cards with images and their corresponding Gujarati words
-2. Drag and drop the cards to match the images with their correct Gujarati words
-3. Correct matches will be highlighted in green
-4. Your score increases with each correct match
-5. Use the refresh button to start a new game
-
-## Project Structure
-
-```
-gujarati_match/
-├── lib/
-│   ├── main.dart
-│   ├── core/
-│   │   ├── constants/
-│   │   ├── utils/
-│   │   └── widgets/
-│   ├── features/
-│   │   └── game/
-│   └── services/
-├── assets/
-│   ├── images/
-│   └── audio/
-└── test/
+```bash
+flutter test
 ```
 
-## Contributing
+## Adding word recordings
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Put `<word id>.mp3` files in `assets/audio/words/` (for example `dog.mp3` or
+`mango.mp3`). A recording plays instead of text-to-speech for its word. The word
+ids are listed in `lib/data/words.dart`.
 
-## License
+If the device has no Gujarati text-to-speech voice and no recording exists for a
+word, the word is shown but not spoken.
 
-This project is licensed under the MIT License - see the LICENSE file for details. 
+## Adding words
+
+1. Add an original square SVG to `assets/images/<id>.svg`. Keep the subject
+   centred, so that both halves are recognisable.
+2. Add a `Word(...)` entry to a category in `lib/data/words.dart`.
+
+## Project structure
+
+```
+lib/
+  main.dart, app.dart                 bootstrap, theme, providers
+  data/words.dart                     word and category catalogue
+  services/audio_service.dart         sound effects, recordings, TTS
+  services/progress_store.dart        saved progress (shared_preferences)
+  features/home/                      category picker
+  features/puzzle/                    puzzle logic, screens and widgets
+assets/
+  images/      original illustrations
+  audio/sfx/   original synthesized sound effects
+  audio/words/ optional per-word recordings
+  fonts/       Baloo Bhai 2 (SIL Open Font License)
+```

@@ -1,0 +1,89 @@
+# Little Learners: Gujarati Match — v1 Plan
+
+## Product definition
+
+A touch-first toddler game (ages ~2–5) for Android/iOS phones and tablets that
+teaches Gujarati words. The single mechanic is a **two-piece picture puzzle**:
+a picture is cut into a left and a right half; the child drags each half from
+the tray into its slot. When the picture is whole, the app celebrates and says
+the word in Gujarati.
+
+### Decisions
+| Topic | Decision |
+|---|---|
+| Gameplay | Picture halves puzzle only |
+| Content | 12 words in 2 categories: Animals (પ્રાણીઓ) and Fruits (ફળો) |
+| Speech | Device TTS (`gu-IN`) now; per-word recordings override TTS when present |
+| Platform | Android/iOS phone + tablet first (verified here via web build + widget tests) |
+
+### Words
+| Category | English | Gujarati | Transliteration |
+|---|---|---|---|
+| Animals | Dog | કૂતરો | kutro |
+| Animals | Cat | બિલાડી | biladi |
+| Animals | Cow | ગાય | gaay |
+| Animals | Elephant | હાથી | haathi |
+| Animals | Lion | સિંહ | sinh |
+| Animals | Fish | માછલી | maachhli |
+| Fruits | Mango | કેરી | keri |
+| Fruits | Banana | કેળું | kelu |
+| Fruits | Apple | સફરજન | safarjan |
+| Fruits | Grapes | દ્રાક્ષ | draksh |
+| Fruits | Orange | નારંગી | narangi |
+| Fruits | Watermelon | તરબૂચ | tarbuch |
+
+## Player flow
+1. **Home** — big title, two large category cards with picture + Gujarati
+   name, and a star count of completed words.
+2. **Puzzle** — a ghosted outline of the whole picture with two drop slots;
+   the two halves sit shuffled in a tray below.
+   - Correct drop → snap + soft "pop" sound.
+   - Wrong slot → piece gently returns to the tray (no failure sound, no penalty).
+   - Complete → halves join, tick + sparkles, large Gujarati word with
+     transliteration and English, word is spoken. Tapping the picture or a
+     speaker button repeats it. A big "next" arrow continues.
+3. **Category complete** — celebration screen, back to home.
+4. Progress (completed words per category) is saved locally.
+
+## Technical design
+```
+lib/
+  main.dart                     app bootstrap, Provider wiring
+  app.dart                      MaterialApp, theme (bundled Noto Sans Gujarati)
+  data/words.dart               Word + Category models, the 12-word catalogue
+  services/audio_service.dart   TTS + optional recordings + sound effects (interface + real impl)
+  services/progress_service.dart  shared_preferences persistence
+  features/home/home_screen.dart
+  features/puzzle/puzzle_controller.dart  pure game state (testable)
+  features/puzzle/puzzle_screen.dart
+  features/puzzle/widgets/puzzle_half.dart
+  features/puzzle/category_complete_screen.dart
+assets/
+  images/<id>.svg               original illustrations (one per word)
+  audio/sfx/*.wav               original synthesized effects
+  audio/words/<id>.mp3          OPTIONAL recordings; override TTS if present
+  fonts/NotoSansGujarati-*.ttf  bundled so Gujarati renders everywhere
+```
+- `AudioService` is an interface so tests use a silent fake (plugins don't run in tests).
+- Recording override: if `assets/audio/words/<id>.mp3` is in the asset manifest,
+  play it; otherwise speak via `flutter_tts` with `gu-IN`; if the device has no
+  Gujarati voice, skip speech (avoid wrong-language pronunciation).
+
+## Cleanup of the prototype
+- Remove the old `features/game` code, dead `checkMatch` logic and debug prints.
+- Remove `click.mp3` (empty), `dog.mp3`/`testsound.mp3` (third-party Mac
+  startup chime — not licensed for distribution).
+- Replace the template counter test; rewrite README.
+
+## Milestones
+1. Data model, catalogue, illustrations, font, sound effects
+2. Services (audio, progress)
+3. Puzzle controller + unit tests
+4. Screens (home, puzzle, celebration) + widget tests
+5. `flutter analyze`, tests, web build, screenshot review at phone & tablet sizes
+6. README, commit, push
+
+## Later (not v1)
+- Record native-speaker audio for all 12 words
+- More categories (colours, numbers, letters), 3–4 piece puzzles for older kids
+- Parent settings (sound on/off), app icon & store listing

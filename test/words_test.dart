@@ -40,6 +40,21 @@ void main() {
     }
   });
 
+  test('Animals and Pets do not overlap', () {
+    final pet = pets.words.map((w) => w.id).toSet();
+    final wild = animals.words.map((w) => w.id).toSet();
+    expect(wild.intersection(pet), isEmpty);
+    // Household animals belong in Pets only, under any name.
+    expect(
+        wild.intersection({'dog', 'cat', 'fish', 'rabbit', 'parrot'}), isEmpty);
+    expect(
+        animals.words
+            .map((w) => w.gujarati)
+            .toSet()
+            .intersection(pets.words.map((w) => w.gujarati).toSet()),
+        isEmpty);
+  });
+
   test('cover words belong to their category', () {
     for (final c in categories) {
       expect(c.words, contains(c.cover));

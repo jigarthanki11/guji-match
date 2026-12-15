@@ -52,7 +52,8 @@ void main() {
   });
 
   group('DeviceAudioService', () {
-    final dog = animals.words.first;
+    const dog = Word(
+        id: 'dog', gujarati: 'કૂતરો', transliteration: 'kutro', english: 'Dog');
 
     test('says Gujarati with a Gujarati voice', () async {
       final speaker = FakeSpeaker(['gu-IN', 'en-GB']);

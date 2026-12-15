@@ -40,7 +40,7 @@ void main() {
       ..speechOn = false;
     await audio.play(Sfx.pop);
     await audio.speak(animals.words.first);
-    expect(inner.log, [Sfx.pop, 'dog']);
+    expect(inner.log, [Sfx.pop, animals.words.first.id]);
   });
 
   test('learning Gujarati is the default; the choice is saved', () async {
@@ -58,6 +58,7 @@ void main() {
     await audio.speak(animals.words.first);
     settings.learning = LearnLanguage.english;
     await audio.speak(animals.words.first);
-    expect(inner.log, ['dog', 'en:dog']);
+    final id = animals.words.first.id;
+    expect(inner.log, [id, 'en:$id']);
   });
 }

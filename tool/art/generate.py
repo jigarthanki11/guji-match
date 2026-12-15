@@ -19,6 +19,7 @@ def write(name, body):
 
 
 def main():
+    from animals import ANIMALS
     from bathroom import BATHROOM
     from bedroom import BEDROOM
     from body import BODY
@@ -31,7 +32,7 @@ def main():
     from transport import TRANSPORT
     from vegetables import VEGETABLES
     from weather import WEATHER
-    groups = [VERBS, BUILDINGS, BODY, PETS, VEGETABLES, FOOD, COLOURS, SHAPES, TRANSPORT, WEATHER, HOME,
+    groups = [ANIMALS, VERBS, BUILDINGS, BODY, PETS, VEGETABLES, FOOD, COLOURS, SHAPES, TRANSPORT, WEATHER, HOME,
               BEDROOM, BATHROOM]
     for group in groups:
         for name, draw in group.items():

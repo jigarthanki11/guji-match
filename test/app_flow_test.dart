@@ -128,7 +128,10 @@ void main() {
         ],
         child: MaterialApp(
           home: PuzzleScreen(
-              category: category, layout: layout, random: Random(3)),
+              category: category,
+              order: category.words,
+              layout: layout,
+              random: Random(3)),
         ),
       );
 
@@ -176,9 +179,9 @@ void main() {
     await solve(tester);
     final word = tester.widget<Text>(find.byKey(const Key('word-text')));
     final hint = tester.widget<Text>(find.byKey(const Key('word-hint')));
-    expect(word.data, 'Dog');
-    expect(hint.data, 'કૂતરો');
-    expect(audio.log.whereType<String>(), contains('en:dog'));
+    final played = animals.words.firstWhere((w) => w.english == word.data);
+    expect(hint.data, played.gujarati);
+    expect(audio.log.whereType<String>(), contains('en:${played.id}'));
   });
 
   testWidgets('wrong slot plays a gentle sound and keeps the piece',
@@ -196,18 +199,18 @@ void main() {
     await tester.pumpWidget(puzzle(animals));
     await solve(tester);
 
-    expect(audio.log, [Sfx.pop, Sfx.success, 'dog']);
-    expect(find.text('કૂતરો'), findsOneWidget);
+    expect(audio.log, [Sfx.pop, Sfx.success, 'lion']);
+    expect(find.text('સિંહ'), findsOneWidget);
     expect(progress.completedIn(animals), 1);
 
     await tester.tap(find.byKey(const Key('speak-button')));
-    expect(audio.log.last, 'dog');
+    expect(audio.log.last, 'lion');
 
     await tester.tap(find.byKey(const Key('next-button')));
     await settle(tester);
     expect(find.byKey(const Key('piece-0')), findsOneWidget);
     await solve(tester);
-    expect(find.text('બિલાડી'), findsOneWidget);
+    expect(find.text('હાથી'), findsOneWidget);
   });
 
   for (final layout in PuzzleLayout.values) {

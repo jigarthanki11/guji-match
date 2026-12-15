@@ -116,6 +116,8 @@ assets/
 - **Learn English:** a parent-area choice between "Learn Gujarati" (default, for English speakers) and "Learn English" (for Gujarati speakers). It swaps which language is shown large and spoken, on the cards, the puzzle, the finish screen and the paywall. The parent area itself stays in English.
 - **Speech:** the app now picks its own voice. It prefers a Gujarati voice. Failing that, it uses a Hindi voice reading the word in Devanagari, which sounds close. In a browser it waits for the voice list to load. On iPhone it speaks even with the silent switch on. The parent area shows which voice is in use.
 - **Paywall:** the unlock button now comes before the list of categories.
+- **No overlap between Animals and Pets:** Animals is now wild and farm animals (lion, elephant, tiger, monkey, cow, camel). Dog, cat and fish moved out, since Pets has puppy, kitten and goldfish.
+- **Fresh order each visit:** a category's puzzles come in a new random order every time it's opened. Words already done in the current run through the category are skipped, so a child still works through every word before it repeats.
 
 ## Later
 - Recordings of native-speaker audio (device voice for now), in Gujarati and English

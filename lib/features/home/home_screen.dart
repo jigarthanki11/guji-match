@@ -129,7 +129,6 @@ class _CategoryCard extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => PuzzleScreen(
           category: category,
-          startIndex: progress.resumeIndex(category),
           layout: layout,
         ),
       ),

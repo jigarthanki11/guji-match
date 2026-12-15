@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,10 +42,11 @@ class ProgressStore extends ChangeNotifier {
 
   int levelOf(WordCategory category) => _levels[category.id] ?? 0;
 
-  /// First word in [category] not yet completed, or the first word if all are.
-  int resumeIndex(WordCategory category) {
-    final i = category.words.indexWhere((w) => !isCompleted(w));
-    return i == -1 ? 0 : i;
+  /// The words to play in [category], in a fresh random order each time:
+  /// the ones not yet done in this run through the category.
+  List<Word> playOrder(WordCategory category, [Random? random]) {
+    final left = category.words.where((w) => !isCompleted(w)).toList();
+    return (left.isEmpty ? [...category.words] : left)..shuffle(random);
   }
 
   Future<void> markCompleted(Word word) async {

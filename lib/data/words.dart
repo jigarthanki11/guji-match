@@ -47,6 +47,7 @@ class WordCategory {
   Word get cover => words.firstWhere((w) => w.id == coverWordId);
 }
 
+/// Wild and farm animals. Household animals are in [pets], with no overlap.
 const animals = WordCategory(
   id: 'animals',
   gujarati: 'પ્રાણીઓ',
@@ -55,25 +56,28 @@ const animals = WordCategory(
   coverWordId: 'lion',
   words: [
     Word(
-        id: 'dog', gujarati: 'કૂતરો', transliteration: 'kutro', english: 'Dog'),
-    Word(
-        id: 'cat',
-        gujarati: 'બિલાડી',
-        transliteration: 'biladi',
-        english: 'Cat'),
-    Word(id: 'cow', gujarati: 'ગાય', transliteration: 'gaay', english: 'Cow'),
+        id: 'lion', gujarati: 'સિંહ', transliteration: 'sinh', english: 'Lion'),
     Word(
         id: 'elephant',
         gujarati: 'હાથી',
         transliteration: 'haathi',
         english: 'Elephant'),
     Word(
-        id: 'lion', gujarati: 'સિંહ', transliteration: 'sinh', english: 'Lion'),
+        id: 'tiger',
+        gujarati: 'વાઘ',
+        transliteration: 'vaagh',
+        english: 'Tiger'),
     Word(
-        id: 'fish',
-        gujarati: 'માછલી',
-        transliteration: 'maachhli',
-        english: 'Fish'),
+        id: 'monkey',
+        gujarati: 'વાંદરો',
+        transliteration: 'vaandro',
+        english: 'Monkey'),
+    Word(id: 'cow', gujarati: 'ગાય', transliteration: 'gaay', english: 'Cow'),
+    Word(
+        id: 'camel',
+        gujarati: 'ઊંટ',
+        transliteration: 'oont',
+        english: 'Camel'),
   ],
 );
 

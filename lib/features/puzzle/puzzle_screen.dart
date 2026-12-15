@@ -21,13 +21,16 @@ class PuzzleScreen extends StatefulWidget {
   const PuzzleScreen({
     super.key,
     required this.category,
-    this.startIndex = 0,
+    this.order,
     this.layout = PuzzleLayout.halves,
     this.random,
   });
 
   final WordCategory category;
-  final int startIndex;
+
+  /// The words to play, in order. By default, the words not yet done in this
+  /// run through the category, shuffled, so each visit feels fresh.
+  final List<Word>? order;
   final PuzzleLayout layout;
   final Random? random;
 
@@ -37,7 +40,8 @@ class PuzzleScreen extends StatefulWidget {
 
 class _PuzzleScreenState extends State<PuzzleScreen>
     with SingleTickerProviderStateMixin {
-  late int _index = widget.startIndex;
+  late final List<Word> _order;
+  int _index = 0;
   late PuzzleRound _round =
       PuzzleRound(_word, layout: widget.layout, random: widget.random);
   late final AnimationController _tick = AnimationController(
@@ -46,8 +50,15 @@ class _PuzzleScreenState extends State<PuzzleScreen>
   );
   Timer? _speakTimer;
 
-  Word get _word => widget.category.words[_index];
+  Word get _word => _order[_index];
   AudioService get _audio => context.read<AudioService>();
+
+  @override
+  void initState() {
+    super.initState();
+    _order = widget.order ??
+        context.read<ProgressStore>().playOrder(widget.category, widget.random);
+  }
 
   @override
   void dispose() {
@@ -87,7 +98,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
 
   void _next() {
     _speakTimer?.cancel();
-    if (_index + 1 < widget.category.words.length) {
+    if (_index + 1 < _order.length) {
       setState(() {
         _index++;
         _round =
@@ -167,7 +178,7 @@ class _PuzzleScreenState extends State<PuzzleScreen>
                       height: topBar,
                       child: _TopBar(
                         category: widget.category,
-                        index: _index,
+                        current: _word,
                         onSpeak: () => _audio.speak(_word),
                       ),
                     ),
@@ -196,17 +207,20 @@ class _PuzzleScreenState extends State<PuzzleScreen>
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.category,
-    required this.index,
+    required this.current,
     required this.onSpeak,
   });
 
   final WordCategory category;
-  final int index;
+  final Word current;
   final VoidCallback onSpeak;
 
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressStore>();
+    // Dots fill from the left as words are done; the large one is this word.
+    final done = progress.completedIn(category);
+    final here = progress.isCompleted(current) ? done - 1 : done;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -229,13 +243,11 @@ class _TopBar extends StatelessWidget {
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 250),
                       margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: i == index ? 22 : 14,
-                      height: i == index ? 22 : 14,
+                      width: i == here ? 22 : 14,
+                      height: i == here ? 22 : 14,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: progress.isCompleted(category.words[i])
-                            ? category.color
-                            : Colors.white,
+                        color: i < done ? category.color : Colors.white,
                         border: Border.all(color: category.color, width: 3),
                       ),
                     ),
@@ -496,6 +508,7 @@ class _WordPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final learning = context.watch<SettingsStore>().learning;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -504,7 +517,8 @@ class _WordPanel extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              word.gujarati,
+              word.inLanguage(learning),
+              key: const Key('word-text'),
               style: TextStyle(
                 fontSize: size * 0.24,
                 fontWeight: FontWeight.w800,
@@ -517,7 +531,8 @@ class _WordPanel extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            '${word.transliteration}  ·  ${word.english}',
+            word.hintFor(learning),
+            key: const Key('word-hint'),
             style: TextStyle(
               fontSize: size * 0.075,
               color: AppColors.ink.withValues(alpha: 0.6),

@@ -30,17 +30,32 @@ class SettingsStore extends ChangeNotifier {
         _difficulty =
             Difficulty.values.asNameMap()[_prefs.getString(_difficultyKey)] ??
                 Difficulty.auto,
-        _hidden = (_prefs.getStringList(_hiddenKey) ?? const []).toSet();
+        _hidden = (_prefs.getStringList(_hiddenKey) ?? const []).toSet(),
+        _learning =
+            LearnLanguage.values.asNameMap()[_prefs.getString(_learningKey)] ??
+                LearnLanguage.gujarati;
 
   static const _sfxKey = 'settings_sfx';
   static const _speechKey = 'settings_speech';
   static const _difficultyKey = 'settings_difficulty';
   static const _hiddenKey = 'settings_hidden_categories';
+  static const _learningKey = 'settings_learning';
 
   final SharedPreferences _prefs;
   bool _sfxOn, _speechOn;
   Difficulty _difficulty;
   final Set<String> _hidden;
+  LearnLanguage _learning;
+
+  /// The language being learned. English speakers learning Gujarati is the
+  /// default.
+  LearnLanguage get learning => _learning;
+
+  set learning(LearnLanguage v) {
+    _learning = v;
+    notifyListeners();
+    _prefs.setString(_learningKey, v.name);
+  }
 
   bool get sfxOn => _sfxOn;
   bool get speechOn => _speechOn;

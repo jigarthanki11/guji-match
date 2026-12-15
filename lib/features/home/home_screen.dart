@@ -139,7 +139,9 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressStore>();
-    final fixed = context.watch<SettingsStore>().difficulty.pieces;
+    final settings = context.watch<SettingsStore>();
+    final fixed = settings.difficulty.pieces;
+    final learning = settings.learning;
     final locked = context.watch<PurchaseStore>().isLocked(category);
     final pieces =
         fixed ?? PuzzleLayout.forLevel(progress.levelOf(category)).count;
@@ -208,7 +210,7 @@ class _CategoryCard extends StatelessWidget {
                             child: Column(
                               children: [
                                 Text(
-                                  category.gujarati,
+                                  category.titleFor(learning),
                                   style: const TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.w800,
@@ -217,7 +219,7 @@ class _CategoryCard extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  category.english,
+                                  category.subtitleFor(learning),
                                   style: const TextStyle(
                                     fontSize: 18,
                                     color: Colors.white,

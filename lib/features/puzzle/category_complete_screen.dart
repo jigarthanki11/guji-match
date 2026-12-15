@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../data/words.dart';
 import '../../services/audio_service.dart';
+import '../../services/settings_store.dart';
 import 'widgets/confetti.dart';
 
 class CategoryCompleteScreen extends StatefulWidget {
@@ -35,6 +36,7 @@ class _CategoryCompleteScreenState extends State<CategoryCompleteScreen> {
   @override
   Widget build(BuildContext context) {
     final category = widget.category;
+    final learning = context.watch<SettingsStore>().learning;
     return Scaffold(
       body: Stack(
         children: [
@@ -44,8 +46,10 @@ class _CategoryCompleteScreenState extends State<CategoryCompleteScreen> {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    const Text(
-                      'શાબાશ!',
+                    Text(
+                      learning == LearnLanguage.gujarati
+                          ? 'શાબાશ!'
+                          : 'Well done!',
                       style: TextStyle(
                         fontSize: 72,
                         fontWeight: FontWeight.w800,
@@ -54,7 +58,9 @@ class _CategoryCompleteScreenState extends State<CategoryCompleteScreen> {
                       ),
                     ),
                     Text(
-                      'Well done! You finished ${category.english}.',
+                      learning == LearnLanguage.gujarati
+                          ? 'Well done! You finished ${category.english}.'
+                          : 'શાબાશ! તમે ${category.gujarati} પૂરું કર્યું.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
@@ -147,7 +153,7 @@ class _WordBadge extends StatelessWidget {
             child: SvgPicture.asset(word.imageAsset),
           ),
           Text(
-            word.gujarati,
+            word.inLanguage(context.watch<SettingsStore>().learning),
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
         ],

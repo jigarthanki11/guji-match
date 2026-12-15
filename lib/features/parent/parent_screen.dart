@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../app.dart';
 import '../../data/words.dart';
+import '../../services/audio_service.dart';
 import '../../services/progress_store.dart';
 import '../../services/purchases/purchase_store.dart';
 import '../../services/settings_store.dart';
@@ -26,6 +27,37 @@ class ParentScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
             children: [
+              const _Heading('Language'),
+              _Card(children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SegmentedButton<LearnLanguage>(
+                        key: const Key('learn-language'),
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final l in LearnLanguage.values)
+                            ButtonSegment(
+                              value: l,
+                              label: Text(l.label, key: Key('learn-${l.name}')),
+                            ),
+                        ],
+                        selected: {settings.learning},
+                        onSelectionChanged: (s) => settings.learning = s.first,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${settings.learning.description}: words are shown and '
+                        'said in ${settings.learning == LearnLanguage.gujarati ? 'Gujarati, with English' : 'English, with Gujarati'} underneath.',
+                        style: TextStyle(
+                            color: AppColors.ink.withValues(alpha: 0.7)),
+                      ),
+                    ],
+                  ),
+                ),
+              ]),
               const _Heading('Sound'),
               _Card(children: [
                 SwitchListTile(
@@ -38,8 +70,7 @@ class ParentScreen extends StatelessWidget {
                 SwitchListTile(
                   key: const Key('speech-switch'),
                   title: const Text('Say the words'),
-                  subtitle: const Text(
-                      "Uses the device's Gujarati voice, if it has one"),
+                  subtitle: _VoiceStatus(settings.learning),
                   value: settings.speechOn,
                   onChanged: (v) => settings.speechOn = v,
                 ),
@@ -196,4 +227,52 @@ class _Card extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       );
+}
+
+/// Says which voice this device will use for the words.
+class _VoiceStatus extends StatefulWidget {
+  const _VoiceStatus(this.learning);
+  final LearnLanguage learning;
+
+  @override
+  State<_VoiceStatus> createState() => _VoiceStatusState();
+}
+
+class _VoiceStatusState extends State<_VoiceStatus> {
+  late Future<VoiceKind> _voice;
+
+  @override
+  void initState() {
+    super.initState();
+    _voice = context.read<AudioService>().voiceFor(widget.learning);
+  }
+
+  @override
+  void didUpdateWidget(_VoiceStatus old) {
+    super.didUpdateWidget(old);
+    if (old.learning != widget.learning) {
+      _voice = context.read<AudioService>().voiceFor(widget.learning);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language =
+        widget.learning == LearnLanguage.gujarati ? 'Gujarati' : 'English';
+    return FutureBuilder<VoiceKind>(
+      future: _voice,
+      builder: (context, snap) => Text(
+        key: const Key('voice-status'),
+        switch (snap.data) {
+          null => 'Looking for a voice…',
+          VoiceKind.native => "Uses this device's $language voice",
+          VoiceKind.hindi =>
+            'This device has no Gujarati voice, so a Hindi voice reads the '
+                'words. It sounds close, with a slight Hindi accent.',
+          VoiceKind.none => 'This device has no $language voice, so words '
+              'are shown but not said.',
+        },
+      ),
+    );
+  }
 }

@@ -496,6 +496,7 @@ class _WordPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final learning = context.watch<SettingsStore>().learning;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -504,7 +505,8 @@ class _WordPanel extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              word.gujarati,
+              word.inLanguage(learning),
+              key: const Key('word-text'),
               style: TextStyle(
                 fontSize: size * 0.24,
                 fontWeight: FontWeight.w800,
@@ -517,7 +519,8 @@ class _WordPanel extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            '${word.transliteration}  ·  ${word.english}',
+            word.hintFor(learning),
+            key: const Key('word-hint'),
             style: TextStyle(
               fontSize: size * 0.075,
               color: AppColors.ink.withValues(alpha: 0.6),

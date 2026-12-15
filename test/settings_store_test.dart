@@ -42,4 +42,22 @@ void main() {
     await audio.speak(animals.words.first);
     expect(inner.log, [Sfx.pop, 'dog']);
   });
+
+  test('learning Gujarati is the default; the choice is saved', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final s = SettingsStore(prefs);
+    expect(s.learning, LearnLanguage.gujarati);
+    s.learning = LearnLanguage.english;
+    expect(SettingsStore(prefs).learning, LearnLanguage.english);
+  });
+
+  test('words are said in the language being learned', () async {
+    final settings = SettingsStore(await SharedPreferences.getInstance());
+    final inner = SilentAudioService();
+    final audio = SettingsAwareAudio(inner, settings);
+    await audio.speak(animals.words.first);
+    settings.learning = LearnLanguage.english;
+    await audio.speak(animals.words.first);
+    expect(inner.log, ['dog', 'en:dog']);
+  });
 }

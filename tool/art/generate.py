@@ -19,17 +19,20 @@ def write(name, body):
 
 
 def main():
-    groups = [VERBS]
-    try:
-        from buildings import BUILDINGS
-        groups.append(BUILDINGS)
-    except ImportError:
-        pass
-    try:
-        from body import BODY
-        groups.append(BODY)
-    except ImportError:
-        pass
+    from bathroom import BATHROOM
+    from bedroom import BEDROOM
+    from body import BODY
+    from buildings import BUILDINGS
+    from colours import COLOURS
+    from food import FOOD
+    from home import HOME
+    from pets import PETS
+    from shapes import SHAPES
+    from transport import TRANSPORT
+    from vegetables import VEGETABLES
+    from weather import WEATHER
+    groups = [VERBS, BUILDINGS, BODY, PETS, VEGETABLES, FOOD, COLOURS, SHAPES, TRANSPORT, WEATHER, HOME,
+              BEDROOM, BATHROOM]
     for group in groups:
         for name, draw in group.items():
             write(name, draw())

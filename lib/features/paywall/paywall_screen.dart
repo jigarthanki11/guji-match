@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../data/words.dart';
 import '../../services/purchases/purchase_store.dart';
+import '../../services/settings_store.dart';
 import '../parent/parent_gate.dart';
 
 /// Opens the paywall, behind the grown-up check (required by Apple and
@@ -119,14 +120,20 @@ class PaywallScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               Text(
-                '$pictures new pictures to learn in Gujarati',
+                '$pictures new pictures to learn in '
+                '${context.watch<SettingsStore>().learning == LearnLanguage.english ? 'English' : 'Gujarati'}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     fontSize: 24, fontWeight: FontWeight.w800, height: 1.2),
               ),
+              const SizedBox(height: 4),
+              Text(
+                '${paid.length} more categories, yours to keep',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 16, color: AppColors.ink.withValues(alpha: 0.7)),
+              ),
               const SizedBox(height: 16),
-              for (final c in paid) _CategoryRow(category: c),
-              const SizedBox(height: 20),
               action,
               if (store.message != null)
                 Padding(
@@ -150,6 +157,8 @@ class PaywallScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: 20),
+              for (final c in paid) _CategoryRow(category: c),
             ],
           ),
         ),
@@ -164,6 +173,7 @@ class _CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final learning = context.watch<SettingsStore>().learning;
     return Card(
       color: Colors.white,
       elevation: 0,
@@ -191,8 +201,7 @@ class _CategoryRow extends StatelessWidget {
                         fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   Text(
-                    category.words.take(4).map((w) => w.gujarati).join(', ') +
-                        ' …',
+                    '${category.words.take(4).map((w) => w.inLanguage(learning)).join(', ')} …',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:

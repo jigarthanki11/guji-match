@@ -53,6 +53,27 @@ Future<void> answerGate(WidgetTester tester, {bool correctly = true}) async {
   await settle(tester);
 }
 
+/// Scrolls the first scrollable on screen, down or else up, until [finder]
+/// is fully visible.
+Future<void> reveal(WidgetTester tester, Finder finder) async {
+  final scrollable = find.byType(Scrollable).first;
+  if (finder.evaluate().isEmpty) {
+    try {
+      await tester.scrollUntilVisible(finder, 200,
+          scrollable: scrollable, maxScrolls: 40);
+    } on StateError {
+      await tester.scrollUntilVisible(finder, -200,
+          scrollable: scrollable, maxScrolls: 40);
+    }
+  }
+  await tester.ensureVisible(finder);
+  await settle(tester, 300);
+}
+
+/// Scrolls the home screen to a category's card.
+Future<void> revealCard(WidgetTester tester, String id) =>
+    reveal(tester, find.byKey(Key('category-$id')));
+
 /// Drags every piece still in the tray onto its slot.
 Future<void> solve(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
@@ -94,7 +115,7 @@ void main() {
         progress: progress,
         settings: settings,
         purchases: purchases,
-        audio: audio,
+        audio: SettingsAwareAudio(audio, settings),
       );
 
   Widget puzzle(WordCategory category,
@@ -111,20 +132,53 @@ void main() {
         ),
       );
 
-  testWidgets('home shows both categories and opens a puzzle', (tester) async {
+  testWidgets('home shows every category and opens a puzzle', (tester) async {
     useScreen(tester);
     await tester.pumpWidget(app());
     await tester.pump();
     for (final c in categories) {
+      await revealCard(tester, c.id);
       expect(find.text(c.gujarati), findsOneWidget);
       expect(find.text(c.english), findsOneWidget);
     }
 
+    await revealCard(tester, 'fruits');
     await tester.tap(find.byKey(const Key('category-fruits')));
     await settle(tester);
     expect(find.byType(PuzzleScreen), findsOneWidget);
     expect(find.byKey(const Key('piece-0')), findsOneWidget);
     expect(find.byKey(const Key('piece-1')), findsOneWidget);
+  });
+
+  testWidgets('a Gujarati speaker can learn English instead', (tester) async {
+    useScreen(tester);
+    await tester.pumpWidget(app());
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('parent-button')));
+    await settle(tester, 500);
+    await answerGate(tester);
+    expect(find.byKey(const Key('voice-status')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('learn-english')));
+    await tester.pump();
+    expect(settings.learning, LearnLanguage.english);
+    await tester.pageBack();
+    await settle(tester);
+
+    // Category names lead with English now.
+    final title = find.descendant(
+        of: find.byKey(const Key('category-animals')),
+        matching: find.text('Animals'));
+    expect(title, findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('category-animals')));
+    await settle(tester);
+    await solve(tester);
+    final word = tester.widget<Text>(find.byKey(const Key('word-text')));
+    final hint = tester.widget<Text>(find.byKey(const Key('word-hint')));
+    expect(word.data, 'Dog');
+    expect(hint.data, 'કૂતરો');
+    expect(audio.log.whereType<String>(), contains('en:dog'));
   });
 
   testWidgets('wrong slot plays a gentle sound and keeps the piece',
@@ -236,14 +290,17 @@ void main() {
     expect(find.byType(ParentScreen), findsOneWidget);
     expect(find.textContaining('Words learned'), findsNothing);
 
+    await reveal(tester, find.byKey(const Key('sfx-switch')));
     await tester.tap(find.byKey(const Key('sfx-switch')));
     await tester.pump();
     expect(settings.sfxOn, isFalse);
 
+    await reveal(tester, find.text('3 pieces'));
     await tester.tap(find.text('3 pieces'));
     await tester.pump();
     expect(settings.difficulty, Difficulty.three);
 
+    await reveal(tester, find.byKey(const Key('show-animals')));
     await tester.tap(find.byKey(const Key('show-animals')));
     await tester.pump();
     expect(settings.isShown(animals), isFalse);
@@ -262,6 +319,7 @@ void main() {
         ChangeNotifierProvider.value(value: progress),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: purchases),
+        Provider<AudioService>.value(value: audio),
       ],
       child: const MaterialApp(home: ParentScreen()),
     ));
@@ -280,22 +338,22 @@ void main() {
     useScreen(tester);
     await tester.pumpWidget(app());
     await tester.pump();
-    expect(find.byKey(const Key('locked-verbs')), findsOneWidget);
+    expect(find.byKey(const Key('locked-pets')), findsOneWidget);
     expect(find.byKey(const Key('locked-animals')), findsNothing);
 
     // A wrong answer at the grown-up check goes nowhere.
-    await tester.tap(find.byKey(const Key('category-verbs')));
+    await tester.tap(find.byKey(const Key('category-pets')));
     await settle(tester, 500);
     await answerGate(tester, correctly: false);
     expect(find.byType(PaywallScreen), findsNothing);
     expect(backend.buys, 0);
 
-    await tester.tap(find.byKey(const Key('category-verbs')));
+    await tester.tap(find.byKey(const Key('category-pets')));
     await settle(tester, 500);
     await answerGate(tester);
     expect(find.byType(PaywallScreen), findsOneWidget);
     expect(find.text('Unlock for £2.99'), findsOneWidget);
-    expect(find.text('45 new pictures to learn in Gujarati'), findsOneWidget);
+    expect(find.text('195 new pictures to learn in Gujarati'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('buy-button')));
     await settle(tester);
@@ -310,8 +368,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('home-button')));
     await settle(tester);
-    expect(find.byKey(const Key('locked-verbs')), findsNothing);
-    expect(find.byKey(const Key('stars-verbs')), findsOneWidget);
+    expect(find.byKey(const Key('locked-pets')), findsNothing);
+    expect(find.byKey(const Key('stars-pets')), findsOneWidget);
   });
 
   testWidgets('a cancelled purchase keeps the category locked', (tester) async {
@@ -319,7 +377,7 @@ void main() {
     backend.buyResult = StoreEventKind.canceled;
     await tester.pumpWidget(app());
     await tester.pump();
-    await tester.tap(find.byKey(const Key('category-body')));
+    await tester.tap(find.byKey(const Key('category-vegetables')));
     await settle(tester, 500);
     await answerGate(tester);
     await tester.tap(find.byKey(const Key('buy-button')));
@@ -328,7 +386,7 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     expect(find.byType(PuzzleScreen), findsNothing);
-    expect(find.byKey(const Key('locked-body')), findsOneWidget);
+    expect(find.byKey(const Key('locked-vegetables')), findsOneWidget);
   });
 
   testWidgets('restore purchases from the parent area', (tester) async {
@@ -339,12 +397,12 @@ void main() {
         ChangeNotifierProvider.value(value: progress),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: purchases),
+        Provider<AudioService>.value(value: audio),
       ],
       child: const MaterialApp(home: ParentScreen()),
     ));
     await tester.pump();
-    await tester.drag(find.byType(ListView), const Offset(0, -1000));
-    await settle(tester, 500);
+    await reveal(tester, find.byKey(const Key('parent-restore')));
     await tester.tap(find.byKey(const Key('parent-restore')));
     await settle(tester);
     expect(purchases.unlocked, isTrue);

@@ -1,7 +1,8 @@
 # In-app purchases: setup guide
 
 The app sells **one non-consumable product** that unlocks every paid
-category (Actions, Buildings, Body) for good:
+category for good: the 13 categories other than Animals and Fruits, and any
+paid category added later:
 
 | | |
 |---|---|
@@ -32,6 +33,23 @@ Google Play Billing on Android.
 
 The web preview and desktop builds have no store, so they use a stand-in that
 unlocks without payment and says so on the paywall.
+
+## How you get paid
+
+Apple and Google handle the whole payment: they charge the parent, deal with
+refunds, and in the UK and EU they collect and pay the VAT on each sale. You
+never see card details.
+
+- **Payouts:** each store pays your bank account once a month, for sales made
+  roughly 30 to 45 days earlier, after taking its fee (see above). Each store
+  has a minimum amount it must owe you before it pays out.
+- **Reports:** App Store Connect (*Payments and Financial Reports*) and Play
+  Console (*Download reports > Financial*) show sales and payouts.
+- **Small-business fee:** the 15% rate is not automatic. Apply for the *App
+  Store Small Business Program* and enrol in Google Play's 15% service fee
+  tier; otherwise the stores take 30%.
+- **Your own tax:** the stores handle VAT and sales tax on the sale, but the
+  money you receive is income you declare yourself.
 
 ## Before you start
 
